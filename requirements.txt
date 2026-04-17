@@ -1,1 +1,8 @@
-chandra-ocr[hf]
+accelerate
+beautifulsoup4>=4.14.2
+filetype
+markdownify>=1.1.0
+openai
+pypdfium2
+python-dotenv>=1.1.1
+six>=1.17.0

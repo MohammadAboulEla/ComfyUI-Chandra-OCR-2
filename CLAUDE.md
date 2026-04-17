@@ -23,12 +23,11 @@ This project targets **ComfyUI Nodes 2.0 (V3 API)** using `io.ComfyNode` with `d
 
 ## Model Integration
 
-Two approaches exist (from the original repo):
+**Active path: HuggingFace transformers + safetensors.** The node loads `datalab-to/chandra-ocr-2` via `AutoModelForImageTextToText` with `device_map="auto"` and runs inference through `chandra.model.hf.generate_hf`, which handles chandra's internal prompt templating (`prompt_type="ocr_layout"`). Output is parsed with `chandra.output.parse_markdown` / `parse_chunks`.
 
-1. **HuggingFace transformers** (preferred for ComfyUI) — uses `AutoModelForImageTextToText`, `chandra.model.hf.generate_hf`, and `chandra.output.parse_markdown`
-2. **vLLM inference server** — uses `chandra.model.InferenceManager` with an external vLLM server
+Why not GGUF: the GGUF quants at `Makadi86/chandra-ocr-2-GGUF` use architecture `qwen35`, which isn't in `transformers.integrations.ggml.GGUF_CONFIG_MAPPING` (broken as of transformers 5.5.4). The llama-cpp-python route works in principle (via `Qwen25VLChatHandler`) but its prebuilt wheels lag behind new CUDA releases and require exactly reproducing chandra's system prompt by hand. Revisit GGUF only if transformers adds `qwen35` support, at which point the switch is one `gguf_file=` kwarg in `from_pretrained`.
 
-Key dependencies: `transformers`, `chandra-ocr` (the `chandra` package), `torch`, `Pillow`
+Key dependencies: `transformers`, `chandra-ocr` (the `chandra` package), `accelerate` (for `device_map="auto"`), `torch`, `Pillow`. Chandra's sub-deps are installed by `_ensure_deps` since `chandra-ocr[hf]` is installed with `--no-deps` to protect ComfyUI's torch/transformers.
 
 ## Development
 
